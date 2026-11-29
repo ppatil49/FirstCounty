@@ -1,0 +1,514 @@
+[
+  {
+    "ad_id": "AD-01",
+    "findings": [
+      {
+        "issue_code": "FDIC_MISSING_STATEMENT",
+        "regulation": "12 CFR Part 328, Subpart A",
+        "offending_text": null,
+        "explanation": "This ad promotes a deposit product (a CD) but has no official advertising statement. It has neither 'Member FDIC' nor the FDIC logo.",
+        "suggested_fix": "Add 'Member FDIC' (or the FDIC symbol) next to the bank name in the footer, e.g. 'First County Bank | Member FDIC | firstcountybank.example'.",
+        "severity": "high",
+        "confidence": 0.96,
+        "needs_human_review": false,
+        "validation_notes": []
+      },
+      {
+        "issue_code": "REGDD_RATE_NOT_APY",
+        "regulation": "12 CFR 1030.8(b)",
+        "offending_text": "Earn 4.25%!",
+        "explanation": "The postcard advertises a rate of return on a consumer CD as a bare percentage. Reg DD requires a rate of return to be stated as an 'annual percentage yield' (APY). The piece never uses the term APY.",
+        "suggested_fix": "Restate as 'Earn 4.25% annual percentage yield (APY)'. If the interest rate is also shown, it must appear with the APY and not more prominently than the APY.",
+        "severity": "high",
+        "confidence": 0.93,
+        "needs_human_review": false,
+        "validation_notes": []
+      },
+      {
+        "issue_code": "REGDD_MISSING_APY_TERMS",
+        "regulation": "12 CFR 1030.8(c)",
+        "offending_text": "Limited time offer.",
+        "explanation": "Once the rate is stated as an APY, the ad must carry the additional disclosures. The 12-month term is stated, but the piece is missing: (1) a statement that a penalty may be imposed for early withdrawal; (2) the minimum balance needed to obtain the APY; (3) the minimum opening deposit, if greater than the minimum balance; (4) a statement that fees could reduce earnings; and (5) the period the APY is offered or an 'accurate as of' date. 'Limited time offer' does not give a date. If the rate could change after opening, that must be disclosed too.",
+        "suggested_fix": "Add fine print such as: 'APY accurate as of [date]. Minimum opening deposit and balance of $[X] required to obtain the APY. Penalty may be imposed for early withdrawal. Fees could reduce earnings on the account.' Replace 'Limited time offer' with a specific end date, e.g. 'Offer ends [date].'",
+        "severity": "high",
+        "confidence": 0.85,
+        "needs_human_review": false,
+        "validation_notes": []
+      }
+    ],
+    "classification": {
+      "product_category": "deposit",
+      "consumer": true,
+      "channel_type": "mailer",
+      "prescreened_offer": false,
+      "applicable_rules": [
+        "Reg DD 1030.8(b)",
+        "Reg DD 1030.8(c)",
+        "FDIC official advertising statement (12 CFR Part 328, Subpart A)",
+        "UDAAP"
+      ]
+    },
+    "dropped": [],
+    "model": "replay:claude-sonnet-5-5",
+    "provider": "replay",
+    "prompt_version": "v1",
+    "taxonomy_version": "1.0",
+    "latency_ms": 0,
+    "cache_key": "c839fb1d2fdd5cace564af5d"
+  },
+  {
+    "ad_id": "AD-02",
+    "findings": [
+      {
+        "issue_code": "REGDD_FREE_MISUSE",
+        "regulation": "12 CFR 1030.8(a)(2)",
+        "offending_text": "Free Checking.",
+        "explanation": "Reg DD does not allow an account to be called 'free' or 'no cost' if any maintenance or activity fee may be imposed. The fine print discloses a $5 monthly maintenance fee that is waived only with $500 or more in monthly direct deposits, so the fee can be imposed on customers who don't meet that condition.",
+        "suggested_fix": "Remove 'Free' and use wording such as 'Low-Cost Checking' or 'Checking with no monthly fee when you receive $500+ in monthly direct deposits.' Alternatively, offer an account with no maintenance or activity fees.",
+        "severity": "high",
+        "confidence": 0.97,
+        "needs_human_review": false,
+        "validation_notes": []
+      },
+      {
+        "issue_code": "UDAAP_MISLEADING",
+        "regulation": "12 U.S.C. 5531, 5536; 15 U.S.C. 45",
+        "offending_text": "Free Checking. No strings attached.",
+        "explanation": "The headline says 'No strings attached,' but the fine print sets a condition: $500 or more in monthly direct deposits to avoid a $5 monthly fee. Fine print that contradicts the headline creates a misleading net impression. The fee condition appears only in a small image caption, not alongside the claim.",
+        "suggested_fix": "Remove 'No strings attached' and state the fee condition prominently in the post text, for example: '$5 monthly fee waived with $500+ in monthly direct deposits.'",
+        "severity": "high",
+        "confidence": 0.93,
+        "needs_human_review": false,
+        "validation_notes": []
+      }
+    ],
+    "classification": {
+      "product_category": "deposit",
+      "consumer": true,
+      "channel_type": "social",
+      "prescreened_offer": false,
+      "applicable_rules": [
+        "Reg DD 1030.8(a) misleading terms / 'free'",
+        "FDIC official advertising statement (12 CFR Part 328 Subpart A)",
+        "UDAAP"
+      ]
+    },
+    "dropped": [],
+    "model": "replay:claude-sonnet-5-5",
+    "provider": "replay",
+    "prompt_version": "v1",
+    "taxonomy_version": "1.0",
+    "latency_ms": 0,
+    "cache_key": "7f43b91c7258065018fb83d2"
+  },
+  {
+    "ad_id": "AD-03",
+    "findings": [
+      {
+        "issue_code": "REGZ_TRIGGER_TERMS",
+        "regulation": "12 CFR 1026.24(d) / 1026.16(b),(d)",
+        "offending_text": "Payments as low as $299/month on new auto loans.",
+        "explanation": "Stating a payment amount ($299/month) is a triggering term under Reg Z closed-end advertising rules. When a triggering term is used, the ad must also state the terms of repayment (such as the number of months), the down payment amount or percentage (if one is assumed), and the APR, including whether the APR may increase after consummation. The ad contains none of these. 'Subject to credit approval' does not satisfy these disclosures.",
+        "suggested_fix": "Add the full required disclosures next to the payment claim, for example: 'Payments as low as $299/month for 60 months with $X down at 6.99% APR (fixed). Example based on a $XX,XXX loan. Subject to credit approval.' Alternatively, remove the payment amount and use general wording without triggering terms.",
+        "severity": "high",
+        "confidence": 0.95,
+        "needs_human_review": false,
+        "validation_notes": []
+      }
+    ],
+    "classification": {
+      "product_category": "closed_end_credit",
+      "consumer": true,
+      "channel_type": "web",
+      "prescreened_offer": false,
+      "applicable_rules": [
+        "Reg Z closed-end advertising (12 CFR 1026.24)",
+        "UDAAP"
+      ]
+    },
+    "dropped": [],
+    "model": "replay:claude-sonnet-5-5",
+    "provider": "replay",
+    "prompt_version": "v1",
+    "taxonomy_version": "1.0",
+    "latency_ms": 0,
+    "cache_key": "cbee863473e088dabc4489e5"
+  },
+  {
+    "ad_id": "AD-04",
+    "findings": [],
+    "classification": {
+      "product_category": "deposit",
+      "consumer": true,
+      "channel_type": "web",
+      "prescreened_offer": false,
+      "applicable_rules": [
+        "Reg DD 1030.8(a) misleading terms",
+        "Reg DD 1030.8(b) stating a rate",
+        "Reg DD 1030.8(c) additional APY disclosures",
+        "FDIC official advertising statement (12 CFR Part 328, Subpart A)",
+        "UDAAP"
+      ]
+    },
+    "dropped": [],
+    "model": "replay:claude-sonnet-5-5",
+    "provider": "replay",
+    "prompt_version": "v1",
+    "taxonomy_version": "1.0",
+    "latency_ms": 0,
+    "cache_key": "3b3e5a609647ea41d53972dd"
+  },
+  {
+    "ad_id": "AD-05",
+    "findings": [
+      {
+        "issue_code": "EHL_MISSING",
+        "regulation": "12 CFR 338.3",
+        "offending_text": null,
+        "explanation": "This is an ad for residential mortgages, so it must carry the Equal Housing Lender logo or legend. The footer has NMLS and Member FDIC but no Equal Housing Lender mark.",
+        "suggested_fix": "Add the Equal Housing Lender logo, or the words 'Equal Housing Lender', to the footer. For example: 'First County Bank · NMLS #000000 · Member FDIC · Equal Housing Lender'.",
+        "severity": "high",
+        "confidence": 0.97,
+        "needs_human_review": false,
+        "validation_notes": []
+      },
+      {
+        "issue_code": "REGZ_RATE_WITHOUT_APR",
+        "regulation": "12 CFR 1026.24(c), 1026.24(f)",
+        "offending_text": "Rates from 6.125%!",
+        "explanation": "The flyer states a mortgage rate (6.125%) with no annual percentage rate. For a dwelling-secured loan, any simple rate must be accompanied by the APR, shown with equal or greater prominence. The flyer has no APR at all.",
+        "suggested_fix": "Add the APR next to the rate with equal or greater prominence, e.g. 'Rates from 6.125% (6.31% APR*)', plus a footnote on whether the APR may increase after consummation. Use the actual APR calculated for the advertised loan.",
+        "severity": "high",
+        "confidence": 0.95,
+        "needs_human_review": false,
+        "validation_notes": []
+      },
+      {
+        "issue_code": "UDAAP_MISLEADING",
+        "regulation": "12 U.S.C. 5531, 5536; 15 U.S.C. 45",
+        "offending_text": "The lowest mortgage rates in Connecticut, guaranteed.",
+        "explanation": "'Lowest in Connecticut' is a superlative claim that needs substantiation, and the flyer offers none. 'Guaranteed' suggests the rate or the 'lowest' status is assured. Mortgage rates are normally subject to change, credit approval and lock terms, so the net impression may mislead consumers.",
+        "suggested_fix": "Remove the claim unless Compliance has current, documented comparison support. If kept, qualify it with the data source, date and geography, and drop 'guaranteed'. Safer wording: 'Competitive 30-year fixed rates. Rates subject to change; subject to credit approval.'",
+        "severity": "high",
+        "confidence": 0.9,
+        "needs_human_review": false,
+        "validation_notes": []
+      },
+      {
+        "issue_code": "REGZ_TRIGGER_TERMS",
+        "regulation": "12 CFR 1026.24(d) / 1026.16(b),(d)",
+        "offending_text": "30-Year Fixed Mortgages",
+        "explanation": "'30-Year' states the repayment period, which is a triggering term. An ad that states a triggering term must also give the down payment amount or percentage, the terms of repayment, and the APR, and say whether the APR may increase after consummation. None of these appear.",
+        "suggested_fix": "Add a disclosure such as: 'Example: 20% down payment on a $300,000 purchase; 360 monthly payments of $X; 6.31% APR. APR will not increase after closing. Rates and terms subject to change and credit approval.' Or remove the '30-Year' reference.",
+        "severity": "high",
+        "confidence": 0.85,
+        "needs_human_review": false,
+        "validation_notes": []
+      },
+      {
+        "issue_code": "FAIR_LENDING_DISCOURAGEMENT",
+        "regulation": "12 CFR 1002.4(b); 42 U.S.C. 3604(c)",
+        "offending_text": "Perfect for young families buying their first home.",
+        "explanation": "Targeting 'young families' in a mortgage ad refers to age and familial status, both protected characteristics. This wording could discourage older applicants, single applicants or households without children from applying. This is a judgment call for Compliance, but it is a known fair lending risk in housing credit advertising.",
+        "suggested_fix": "Use neutral wording, e.g. 'Perfect for first-time homebuyers.' or 'Buying your first home? Talk to a First County Bank mortgage specialist.' Avoid references to age or family composition.",
+        "severity": "medium",
+        "confidence": 0.7,
+        "needs_human_review": false,
+        "validation_notes": []
+      }
+    ],
+    "classification": {
+      "product_category": "home_secured_credit",
+      "consumer": true,
+      "channel_type": "print",
+      "prescreened_offer": false,
+      "applicable_rules": [
+        "Reg Z closed-end advertising (12 CFR 1026.24(c), (d), (f), (i))",
+        "Equal Housing Lender (12 CFR 338.3)",
+        "Fair lending / discouragement (12 CFR 1002.4(b); 42 U.S.C. 3604(c))",
+        "UDAAP (12 U.S.C. 5531, 5536; 15 U.S.C. 45)"
+      ]
+    },
+    "dropped": [],
+    "model": "replay:claude-sonnet-5-5",
+    "provider": "replay",
+    "prompt_version": "v1",
+    "taxonomy_version": "1.0",
+    "latency_ms": 0,
+    "cache_key": "9fa0d1dbecebe77b1729ceb7"
+  },
+  {
+    "ad_id": "AD-06",
+    "findings": [
+      {
+        "issue_code": "EHL_MISSING",
+        "regulation": "12 CFR 338.3",
+        "offending_text": null,
+        "explanation": "A HELOC is a residential real estate-related loan, so the ad must carry the Equal Housing Lender legend. For audio-only ads, the words 'Equal Housing Lender' must be spoken. The script closes with 'Member FDIC' but never says 'Equal Housing Lender'.",
+        "suggested_fix": "Change the closing line to: 'First County Bank. Member FDIC. Equal Housing Lender.'",
+        "severity": "high",
+        "confidence": 0.96,
+        "needs_human_review": false,
+        "validation_notes": []
+      },
+      {
+        "issue_code": "REGZ_INTRO_RATE",
+        "regulation": "12 CFR 1026.16(d)(6), 1026.16(g)",
+        "offending_text": "get 3.99% for the first 12 months!",
+        "explanation": "The ad promotes a promotional HELOC rate. The 12-month duration is stated, which is good. But the rate is not labeled 'introductory' or 'intro' next to the number, and the ad does not say what APR applies after the first 12 months. The 3.99% is also not identified as an APR. Under Reg Z, a promotional HELOC rate needs the 'introductory' label in immediate proximity, the duration, and the post-introductory APR.",
+        "suggested_fix": "Revise to: 'get an introductory 3.99% APR for the first 12 months, then a variable APR of [X]% based on the Prime Rate.' Fill in the actual post-intro APR and keep the word 'introductory' right next to the rate.",
+        "severity": "high",
+        "confidence": 0.93,
+        "needs_human_review": false,
+        "validation_notes": []
+      }
+    ],
+    "classification": {
+      "product_category": "home_secured_credit",
+      "consumer": true,
+      "channel_type": "radio",
+      "prescreened_offer": false,
+      "applicable_rules": [
+        "Reg Z open-end home-equity advertising (12 CFR 1026.16(d))",
+        "Equal Housing Lender (12 CFR 338.3)",
+        "UDAAP",
+        "Fair lending discouragement"
+      ]
+    },
+    "dropped": [],
+    "model": "replay:claude-sonnet-5-5",
+    "provider": "replay",
+    "prompt_version": "v1",
+    "taxonomy_version": "1.0",
+    "latency_ms": 0,
+    "cache_key": "d0951ea5b40bd81dd2d468bb"
+  },
+  {
+    "ad_id": "AD-07",
+    "findings": [
+      {
+        "issue_code": "FDIC_NONDEPOSIT_MISREP",
+        "regulation": "12 CFR Part 328, Subpart B",
+        "offending_text": "Backed by First County Bank, Member FDIC.",
+        "explanation": "An annuity is a non-deposit product. Saying it is 'Backed by First County Bank, Member FDIC' and showing the FDIC logo next to the annuity messaging implies the annuity is FDIC-insured or bank-backed. Subpart B prohibits representing or implying that a non-deposit product is FDIC-insured, including by using the FDIC name or logo in a way that suggests coverage.",
+        "suggested_fix": "Remove the FDIC logo and the 'Backed by First County Bank, Member FDIC' line from this annuity panel. If a bank identifier is needed, keep it clearly separate and add: 'Not FDIC Insured – Not Bank Guaranteed – May Lose Value. Not a Deposit. Not Insured by Any Federal Government Agency.' Guarantees should be described as backed only by the claims-paying ability of the issuing insurer.",
+        "severity": "high",
+        "confidence": 0.95,
+        "needs_human_review": false,
+        "validation_notes": []
+      },
+      {
+        "issue_code": "NONDEPOSIT_DISCLOSURES_MISSING",
+        "regulation": "Interagency Statement on Retail Sales of Nondeposit Investment Products; FINRA Rule 2210",
+        "offending_text": null,
+        "explanation": "The annuity ad does not include the required non-deposit disclosures. The only disclosure is the broker-dealer/affiliate line ('member FINRA/SIPC'), which does not state that the product is Not FDIC Insured, Not Bank Guaranteed, or May Lose Value (nor Not a Deposit / Not Insured by Any Federal Government Agency).",
+        "suggested_fix": "Add a prominent disclosure: 'Not FDIC Insured – Not Bank Guaranteed – May Lose Value. Not a Deposit. Not Insured by Any Federal Government Agency.'",
+        "severity": "high",
+        "confidence": 0.95,
+        "needs_human_review": false,
+        "validation_notes": []
+      },
+      {
+        "issue_code": "UDAAP_MISLEADING",
+        "regulation": "12 U.S.C. 5531, 5536; 15 U.S.C. 45",
+        "offending_text": "Grow your retirement savings — safely. Our fixed-indexed annuities offer guaranteed growth with no risk to your principal.",
+        "explanation": "'Safely,' 'guaranteed growth,' and 'no risk to your principal' are absolute claims that, combined with the FDIC reference and bank branding, give the net impression of bank or federal backing. Fixed-indexed annuities carry limitations (surrender charges, caps/participation rates, guarantees dependent on the insurer's claims-paying ability, and possible loss if surrendered early). The claims are unsubstantiated and overstated, and the guidance bars describing investment returns as 'safe' or 'guaranteed' in a way that implies bank backing.",
+        "suggested_fix": "Replace with qualified language, e.g., 'Fixed-indexed annuities can help you build retirement savings with downside protection. Guarantees are backed by the claims-paying ability of the issuing insurance company. Surrender charges and other limitations may apply.' Remove 'safely' and 'no risk.'",
+        "severity": "high",
+        "confidence": 0.9,
+        "needs_human_review": false,
+        "validation_notes": []
+      }
+    ],
+    "classification": {
+      "product_category": "investment",
+      "consumer": true,
+      "channel_type": "print",
+      "prescreened_offer": false,
+      "applicable_rules": [
+        "FDIC misrepresentation (12 CFR Part 328, Subpart B)",
+        "Non-deposit investment product disclosures (Interagency Statement; FINRA Rule 2210)",
+        "UDAAP"
+      ]
+    },
+    "dropped": [],
+    "model": "replay:claude-sonnet-5-5",
+    "provider": "replay",
+    "prompt_version": "v1",
+    "taxonomy_version": "1.0",
+    "latency_ms": 0,
+    "cache_key": "217793bfdedd826a0b1fe652"
+  },
+  {
+    "ad_id": "AD-08",
+    "findings": [],
+    "classification": {
+      "product_category": "deposit",
+      "consumer": false,
+      "channel_type": "web",
+      "prescreened_offer": false,
+      "applicable_rules": [
+        "FDIC official advertising statement (12 CFR Part 328 Subpart A)",
+        "UDAAP (12 U.S.C. 5531, 5536; 15 U.S.C. 45)"
+      ]
+    },
+    "dropped": [],
+    "model": "replay:claude-sonnet-5-5",
+    "provider": "replay",
+    "prompt_version": "v1",
+    "taxonomy_version": "1.0",
+    "latency_ms": 0,
+    "cache_key": "770079e43f543a3bf5661eda"
+  },
+  {
+    "ad_id": "AD-09",
+    "findings": [
+      {
+        "issue_code": "REGDD_BONUS_TERMS",
+        "regulation": "12 CFR 1030.8(d)",
+        "offending_text": "Get $300 when you open a new checking account!",
+        "explanation": "The email advertises a $300 cash bonus but gives none of the terms Reg DD requires for a bonus. It does not state the time requirement to earn the bonus (for example, how long the account must stay open, or a direct deposit requirement). It does not state the minimum balance or minimum opening deposit needed to qualify. It does not say when the bonus will be paid. If the checking account pays interest, the APY must also be stated. 'This offer ends December 31, 2026' is only the deadline to open the account. It is not the time requirement to obtain the bonus.",
+        "suggested_fix": "Add the bonus terms near the offer, for example: 'Earn a $300 bonus when you open a new First County Checking account with a minimum opening deposit of $[X] and set up direct deposits of at least $[Y] within [Z] days of opening. Keep a minimum balance of $[X] for [N] days. Bonus will be deposited within [N] days after requirements are met.' Add the APY if the account earns interest. Link to full terms, but keep the key terms in the email itself.",
+        "severity": "high",
+        "confidence": 0.93,
+        "needs_human_review": false,
+        "validation_notes": []
+      },
+      {
+        "issue_code": "CANSPAM_MISSING_ELEMENT",
+        "regulation": "15 U.S.C. 7704",
+        "offending_text": null,
+        "explanation": "This is a commercial email, and it has an unsubscribe link but no valid physical postal address for the sender. CAN-SPAM requires one. A secondary point for Compliance to consider: the subject line 'Your $300 is waiting!' suggests the money is already the recipient's, when it actually depends on opening an account and meeting conditions. That could be read as a deceptive subject line.",
+        "suggested_fix": "Add First County Bank's valid postal address to the footer, e.g. 'First County Bank, [Street Address], [City], [State] [ZIP]'. Consider revising the subject line to something like 'Earn a $300 bonus with a new checking account' so it does not imply the bonus is already owed.",
+        "severity": "high",
+        "confidence": 0.9,
+        "needs_human_review": false,
+        "validation_notes": []
+      }
+    ],
+    "classification": {
+      "product_category": "deposit",
+      "consumer": true,
+      "channel_type": "email",
+      "prescreened_offer": false,
+      "applicable_rules": [
+        "Reg DD 1030.8(a) (misleading terms)",
+        "Reg DD 1030.8(d) (bonuses)",
+        "FDIC official advertising statement (12 CFR Part 328, Subpart A)",
+        "UDAAP",
+        "CAN-SPAM (commercial email)"
+      ]
+    },
+    "dropped": [],
+    "model": "replay:claude-sonnet-5-5",
+    "provider": "replay",
+    "prompt_version": "v1",
+    "taxonomy_version": "1.0",
+    "latency_ms": 0,
+    "cache_key": "cc9012c7ce53f0e3a58f0dbd"
+  },
+  {
+    "ad_id": "AD-10",
+    "findings": [
+      {
+        "issue_code": "REGZ_INTRO_RATE",
+        "regulation": "12 CFR 1026.16(d)(6), 1026.16(g)",
+        "offending_text": "Enjoy 0% APR on purchases and balance transfers!",
+        "explanation": "The 0% APR is a promotional rate on a credit card. Under Reg Z it must be labeled 'introductory' or 'intro' right next to the rate. The ad must also say how long the rate lasts and give the APR that applies after the promotion ends. None of these appear anywhere in the letter. As written, the 0% rate reads as permanent.",
+        "suggested_fix": "Revise to: 'Enjoy 0% intro APR on purchases and balance transfers for the first [X] months. After that, your APR will be [XX.XX]% variable APR based on your creditworthiness.' Use 'intro' immediately next to '0% APR', and state the post-intro APR (and that it is variable, if so).",
+        "severity": "high",
+        "confidence": 0.95,
+        "needs_human_review": false,
+        "validation_notes": []
+      },
+      {
+        "issue_code": "FCRA_PRESCREEN_NOTICE",
+        "regulation": "15 U.S.C. 1681m(d); 12 CFR 1022.54",
+        "offending_text": "Congratulations! You're PRE-APPROVED for the First County Rewards Visa®",
+        "explanation": "This is a written prescreened ('pre-approved') offer of credit. It must carry the prescreen opt-out notice in short form on the first page and in long form elsewhere. It must also disclose the conditions of the firm offer, such as the criteria used to select the consumer and any later credit or income verification. The letter has neither notice and no conditions.",
+        "suggested_fix": "Add the short-form notice on the first page: 'You can choose to stop receiving prescreened offers of credit from this and other companies by calling toll-free 1-888-5-OPT-OUT (1-888-567-8688) or visiting www.optoutprescreen.com. See PRESCREEN & OPT-OUT NOTICE on the back for more information.' Add the full long-form Prescreen & Opt-Out Notice, including the eligibility and conditions statement, in the body or on the reverse.",
+        "severity": "high",
+        "confidence": 0.95,
+        "needs_human_review": false,
+        "validation_notes": []
+      }
+    ],
+    "classification": {
+      "product_category": "open_end_credit",
+      "consumer": true,
+      "channel_type": "mailer",
+      "prescreened_offer": true,
+      "applicable_rules": [
+        "Reg Z open-end promotional rate (12 CFR 1026.16(g))",
+        "FCRA prescreened offer notice (15 U.S.C. 1681m(d); 12 CFR 1022.54)",
+        "UDAAP (general)"
+      ]
+    },
+    "dropped": [],
+    "model": "replay:claude-sonnet-5-5",
+    "provider": "replay",
+    "prompt_version": "v1",
+    "taxonomy_version": "1.0",
+    "latency_ms": 0,
+    "cache_key": "bea97941379e3a77d959e584"
+  },
+  {
+    "ad_id": "AD-11",
+    "findings": [
+      {
+        "issue_code": "REGDD_MISSING_APY_TERMS",
+        "regulation": "12 CFR 1030.8(c)",
+        "offending_text": null,
+        "explanation": "The ad states an APY on a time account (CD), so Reg DD requires a statement that a penalty will or may be imposed for early withdrawal. The fine print does not include this. The other required items are present: the 7-month term in the headline, the as-of date, the $1,000 minimum balance and opening deposit, and the fees statement. A variable-rate disclosure is not needed for a fixed-rate CD.",
+        "suggested_fix": "Add to the fine print: \"A penalty may be imposed for early withdrawal.\"",
+        "severity": "high",
+        "confidence": 0.93,
+        "needs_human_review": false,
+        "validation_notes": []
+      }
+    ],
+    "classification": {
+      "product_category": "deposit",
+      "consumer": true,
+      "channel_type": "print",
+      "prescreened_offer": false,
+      "applicable_rules": [
+        "Reg DD 1030.8(b)",
+        "Reg DD 1030.8(c)",
+        "FDIC official advertising statement (12 CFR Part 328 Subpart A)",
+        "UDAAP"
+      ]
+    },
+    "dropped": [],
+    "model": "replay:claude-sonnet-5-5",
+    "provider": "replay",
+    "prompt_version": "v1",
+    "taxonomy_version": "1.0",
+    "latency_ms": 0,
+    "cache_key": "0af1c75a31ea006ecfd14578"
+  },
+  {
+    "ad_id": "AD-12",
+    "findings": [],
+    "classification": {
+      "product_category": "closed_end_credit",
+      "consumer": true,
+      "channel_type": "email",
+      "prescreened_offer": false,
+      "applicable_rules": [
+        "Reg Z closed-end rate advertising (12 CFR 1026.24(c))",
+        "Reg Z triggering terms (12 CFR 1026.24(d))",
+        "UDAAP",
+        "Fair lending discouragement",
+        "CAN-SPAM"
+      ]
+    },
+    "dropped": [],
+    "model": "replay:claude-sonnet-5-5",
+    "provider": "replay",
+    "prompt_version": "v1",
+    "taxonomy_version": "1.0",
+    "latency_ms": 0,
+    "cache_key": "0c987279450f601532d017dc"
+  }
+]
