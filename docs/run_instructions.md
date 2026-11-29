@@ -10,7 +10,7 @@ For how to use it, see the [User Manual](user_manual.md).
 | Python | 3.11 or newer (tested on 3.15; the Docker image uses 3.12) |
 | Git | Any recent version |
 | Disk | About 500 MB for packages (+ ~300 MB for the browser if you run browser tests) |
-| AI access (optional) | None for replay mode; otherwise a Gemini key, Ollama, OpenAI or Azure OpenAI |
+| AI access (optional) | None for replay mode; otherwise a Gemini key, Ollama, Claude, OpenAI or Azure OpenAI |
 
 ## 2. Install (about 2 minutes)
 
@@ -46,6 +46,7 @@ Edit `.env` (it is git-ignored, so keys stay on your machine). Set **one** optio
 | **Replay** (default, no key) | `LLM_PROVIDER=replay` | Uses saved AI reviews for the 12 sample ads. New or edited text cannot be reviewed. |
 | **Google Gemini** (free key) | `LLM_PROVIDER=gemini`<br>`GEMINI_API_KEY=<your key>` | Get a key at https://aistudio.google.com → **Get API key**. Default model `gemini-3.6-flash`; ~5 s per review. |
 | **Ollama** (local, free, offline) | `LLM_PROVIDER=ollama` | Install from https://ollama.com, then `ollama pull qwen2.5:7b` (~4.7 GB). Slower on a laptop without a GPU. |
+| **Claude** (Anthropic) | `LLM_PROVIDER=anthropic`<br>`ANTHROPIC_API_KEY=<your key>` | Key and prepaid credits at https://platform.claude.com. Default model `claude-sonnet-5-5`; ~11 s and ~2¢ per review. |
 | **OpenAI** | `LLM_PROVIDER=openai`<br>`OPENAI_API_KEY=<key>` | Default model `gpt-4.1`. |
 | **Azure OpenAI** | `LLM_PROVIDER=azure_openai`<br>`AZURE_OPENAI_API_KEY=<key>`<br>`AZURE_OPENAI_ENDPOINT=https://<resource>.openai.azure.com`<br>`AZURE_OPENAI_DEPLOYMENT=<deployment>` | Production target. |
 

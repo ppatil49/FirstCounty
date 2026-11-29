@@ -1,7 +1,8 @@
 """LLM provider switch.
 
-Every real provider (Gemini, Ollama, OpenAI, Azure OpenAI) is reached through the
-OpenAI-compatible chat-completions API, so moving to Azure is a config change.
+Gemini, Ollama, OpenAI and Azure OpenAI are reached through the OpenAI-compatible
+chat-completions API; Claude (anthropic) through the Anthropic Messages API. Switching
+provider, or moving to Azure, is a config change.
 `replay` serves saved responses so the app, tests and eval run without any API key.
 """
 from __future__ import annotations
@@ -87,6 +88,33 @@ class OpenAICompatibleClient:
         return LLMResponse(text=text, model=self.model)
 
 
+class AnthropicClient:
+    """Claude via the Anthropic Messages API. The long system prompt (regulation reference)
+    is marked for prompt caching, so repeat reviews pay a fraction of the input price."""
+
+    provider = "anthropic"
+
+    def __init__(self, model: str, client, replay: ReplayStore | None):
+        self.model = model
+        self._client = client
+        self._replay = replay
+
+    def complete_json(self, system: str, user: str, cache_key: str) -> LLMResponse:
+        try:
+            resp = self._client.messages.create(
+                model=self.model,
+                max_tokens=4096,
+                system=[{"type": "text", "text": system, "cache_control": {"type": "ephemeral"}}],
+                messages=[{"role": "user", "content": user}],
+            )
+        except Exception as exc:  # network, auth, rate limit after retries
+            raise LLMError(f"{self.provider} call failed: {exc}") from exc
+        text = "".join(b.text for b in resp.content if getattr(b, "type", "") == "text")
+        if self._replay is not None:
+            self._replay.save(cache_key, {"provider": self.provider, "model": self.model, "response": text})
+        return LLMResponse(text=text, model=self.model)
+
+
 class ReplayClient:
     provider = "replay"
 
@@ -99,7 +127,7 @@ class ReplayClient:
         if record is None:
             raise LLMError(
                 "Replay mode has no saved review for this exact text. Use one of the sample ads, "
-                "or set LLM_PROVIDER to gemini / ollama / openai / azure_openai in .env."
+                "or set LLM_PROVIDER to gemini / ollama / openai / azure_openai / anthropic in .env."
             )
         return LLMResponse(text=record["response"], model=f"replay:{record.get('model', '?')}")
 
@@ -117,6 +145,13 @@ def build_client(settings: Settings) -> LLMClient:
     p = settings.llm_provider
     if p == "replay":
         return ReplayClient(store)
+    if p == "anthropic":
+        from anthropic import Anthropic
+
+        if not settings.llm_model:
+            raise LLMError("LLM_MODEL is not set.")
+        client = Anthropic(api_key=_require("ANTHROPIC_API_KEY"), max_retries=5, timeout=300)
+        return AnthropicClient(settings.llm_model, client, recorder)
 
     from openai import AzureOpenAI, OpenAI  # imported lazily: replay/tests need no SDK setup
 
@@ -135,7 +170,7 @@ def build_client(settings: Settings) -> LLMClient:
             **common,
         )
     else:
-        raise LLMError(f"Unknown LLM_PROVIDER '{p}'. Use gemini, ollama, openai, azure_openai or replay.")
+        raise LLMError(f"Unknown LLM_PROVIDER '{p}'. Use gemini, ollama, openai, azure_openai, anthropic or replay.")
     if not settings.llm_model:
         raise LLMError("LLM_MODEL is not set.")
     return OpenAICompatibleClient(p, settings.llm_model, client, recorder)

@@ -22,6 +22,7 @@ DEFAULT_MODELS = {
     "gemini": "gemini-3.6-flash",
     "ollama": "qwen2.5:7b",
     "openai": "gpt-4.1",
+    "anthropic": "claude-sonnet-5-5",
     "azure_openai": "",  # Azure uses the deployment name
     "replay": "replay",
 }

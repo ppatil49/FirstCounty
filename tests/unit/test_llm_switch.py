@@ -4,7 +4,7 @@ import pytest
 
 from config import Settings
 from engine.llm import (
-    LLMError, OpenAICompatibleClient, ReplayClient, ReplayStore, build_client, make_cache_key,
+    AnthropicClient, LLMError, OpenAICompatibleClient, ReplayClient, ReplayStore, build_client, make_cache_key,
 )
 
 
@@ -77,3 +77,30 @@ def test_real_client_records_responses_for_replay(settings):
     client = OpenAICompatibleClient("gemini", "g", StubSDK, store)
     client.complete_json("s", "u", "abc")
     assert store.load("abc")["response"] == '{"findings": []}'
+
+
+def test_anthropic_requires_key(settings, monkeypatch):
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    with pytest.raises(LLMError, match="ANTHROPIC_API_KEY"):
+        build_client(with_provider(settings, "anthropic", "claude-sonnet-5-5"))
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key")
+    c = build_client(with_provider(settings, "anthropic", "claude-sonnet-5-5"))
+    assert isinstance(c, AnthropicClient) and c.provider == "anthropic"
+
+
+def test_anthropic_client_caches_system_prompt_and_records(settings):
+    seen = {}
+
+    class StubSDK:
+        class messages:
+            @staticmethod
+            def create(**kwargs):
+                seen.update(kwargs)
+                block = type("B", (), {"type": "text", "text": '{"findings": []}'})
+                return type("R", (), {"content": [block]})
+
+    store = ReplayStore(settings.replay_dir)
+    client = AnthropicClient("claude-sonnet-5-5", StubSDK, store)
+    assert client.complete_json("sys", "u", "k1").text == '{"findings": []}'
+    assert seen["system"][0]["cache_control"] == {"type": "ephemeral"}
+    assert store.load("k1")["provider"] == "anthropic"

@@ -33,6 +33,7 @@ Then pick one way to run it:
 | **B. Gemini (free key)** | Key from https://aistudio.google.com | `LLM_PROVIDER=gemini` and `GEMINI_API_KEY=...` |
 | **C. Ollama (free, offline)** | Ollama installed + `ollama pull qwen2.5:7b` | `LLM_PROVIDER=ollama` |
 | **D. Azure OpenAI** | Azure resource + deployment | `LLM_PROVIDER=azure_openai` + the `AZURE_OPENAI_*` values |
+| **E. Claude** | Key from https://platform.claude.com (paid, ~2¢ per review) | `LLM_PROVIDER=anthropic` and `ANTHROPIC_API_KEY=...` |
 
 ```bash
 pytest                                   # full test harness, no key needed (~5 s)
@@ -63,7 +64,7 @@ ad text + channel + product
                      classify → decide which rules apply → check → report
         │
         ▼
- engine/llm.py       one OpenAI-compatible client: gemini | ollama | openai | azure_openai,
+ engine/llm.py       one client switch: gemini | ollama | openai | azure_openai | anthropic,
                      temperature 0, JSON output; every response saved for replay
         │
         ▼
