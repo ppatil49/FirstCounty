@@ -1,5 +1,0 @@
-{
-  "provider": "anthropic",
-  "model": "claude-sonnet-5-5",
-  "response": "{\n  \"classification\": {\n    \"product_category\": \"deposit\",\n    \"consumer\": true,\n    \"channel_type\": \"web\",\n    \"prescreened_offer\": false,\n    \"applicable_rules\": [\n      \"Reg DD 1030.8(a) misleading terms\",\n      \"Reg DD 1030.8(b) stating a rate\",\n      \"Reg DD 1030.8(c) additional APY disclosures\",\n      \"FDIC official advertising statement (12 CFR Part 328, Subpart A)\",\n      \"UDAAP\"\n    ]\n  },\n  \"findings\": []\n}"
-}

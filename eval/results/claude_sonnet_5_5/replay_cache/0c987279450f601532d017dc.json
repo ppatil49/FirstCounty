@@ -1,5 +1,0 @@
-{
-  "provider": "anthropic",
-  "model": "claude-sonnet-5-5",
-  "response": "{\n  \"classification\": {\n    \"product_category\": \"closed_end_credit\",\n    \"consumer\": true,\n    \"channel_type\": \"email\",\n    \"prescreened_offer\": false,\n    \"applicable_rules\": [\n      \"Reg Z closed-end rate advertising (12 CFR 1026.24(c))\",\n      \"Reg Z triggering terms (12 CFR 1026.24(d))\",\n      \"UDAAP\",\n      \"Fair lending discouragement\",\n      \"CAN-SPAM\"\n    ]\n  },\n  \"findings\": []\n}"
-}

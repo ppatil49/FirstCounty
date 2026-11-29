@@ -59,13 +59,6 @@ The recorded responses are replayed by the test suite, so any code change that l
 now records every run and reports errors separately (`--runs 3 --delay 6`); it should be re-run when quota resets.
 Spot checks (AD-01 and AD-04 reviewed twice) returned identical codes.
 
-**Second-model check (Claude Sonnet 5.5):** the same prompt and guardrails were run on all 12 ads with Claude
-Sonnet 5.5 (`eval/results/claude_sonnet_5_5/`). It produced **the same issue codes as Gemini on all 12 ads**:
-100% precision and recall on AD-01 to AD-04, AD-04/AD-08/AD-12 clean, and AD-11 flagged only for missing APY terms.
-Two vendors agreeing code for code suggests the results come from the prompt and validation rules rather than one
-model's quirks. Its recorded responses can be re-scored without a key:
-`python eval/run_eval.py --replay --out claude_sonnet_5_5`.
-
 Honest caveats: 4 labelled ads (6 planted issues) is a tiny sample, so 100% does not establish real-world accuracy.
 The prompt was written from the regulation reference before tuning, and the first run already matched the key;
 no ad-specific changes were made. The hidden set (AD-05..12) is the better test.
@@ -85,15 +78,11 @@ no ad-specific changes were made. The hidden set (AD-05..12) is the better test.
 ## 5. Cost and latency per review
 
 - **Tokens:** ~3.6k input (system prompt ~3.4k + ad) and ~350 output on average.
-- **Latency:** ~4–6 s per review observed with Gemini 3.6 Flash; ~11 s with Claude Sonnet 5.5; Gemini's free tier
-  later became unreliable (503s, timeouts), which is why the provider is a config setting.
+- **Latency:** ~4–6 s per review observed with Gemini 3.6 Flash.
 - **Cost:** $0 on the Gemini free tier used for development. On a paid Azure OpenAI model, cost per review is
   3.6k × input price + 0.35k × output price; for current small/fast models that is a fraction of a cent, and for
   frontier models low single-digit cents. Because the ~3.4k-token system prompt is identical across reviews,
   prompt caching would cut input cost further.
-- **Measured with Claude Sonnet 5.5** ($2 / $10 per million input/output tokens): ~$0.03 for the first review and
-  ~$0.018 once the system prompt is cached (the Claude client marks it for prompt caching); the 12-ad evaluation
-  cost about $0.25.
 
 ## 6. Staying current when a regulation changes
 
