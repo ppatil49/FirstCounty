@@ -151,14 +151,35 @@ _SQLITE_TRIGGERS = [
 ]
 
 
+_POSTGRES_TRIGGERS = [
+    """CREATE OR REPLACE FUNCTION audit_events_append_only() RETURNS trigger AS $$
+       BEGIN RAISE EXCEPTION 'audit_events is append-only'; END; $$ LANGUAGE plpgsql;""",
+    "DROP TRIGGER IF EXISTS audit_no_update_delete ON audit_events;",
+    """CREATE TRIGGER audit_no_update_delete BEFORE UPDATE OR DELETE ON audit_events
+       FOR EACH ROW EXECUTE FUNCTION audit_events_append_only();""",
+]
+
+
+def normalize_database_url(database_url: str) -> str:
+    """Hosted Postgres providers (Neon, Supabase, Heroku) hand out postgres:// or postgresql:// URLs;
+    SQLAlchemy needs the driver named, so the pasted string works as-is."""
+    for prefix in ("postgres://", "postgresql://"):
+        if database_url.startswith(prefix):
+            return "postgresql+psycopg://" + database_url.removeprefix(prefix)
+    return database_url
+
+
 def make_session_factory(database_url: str) -> sessionmaker:
+    database_url = normalize_database_url(database_url)
     if database_url.startswith("sqlite:///") and ":memory:" not in database_url:
         Path(database_url.removeprefix("sqlite:///")).parent.mkdir(parents=True, exist_ok=True)
-    engine = create_engine(database_url)
+    # pre_ping reconnects cleanly after a serverless database (e.g. Neon) wakes from sleep.
+    engine = create_engine(database_url, pool_pre_ping=True)
     Base.metadata.create_all(engine)
-    if engine.dialect.name == "sqlite":
-        # Second line of defence at the database level, beyond the ORM guards above.
+    # Second line of defence at the database level, beyond the ORM guards above.
+    triggers = {"sqlite": _SQLITE_TRIGGERS, "postgresql": _POSTGRES_TRIGGERS}.get(engine.dialect.name, [])
+    if triggers:
         with engine.begin() as conn:
-            for ddl in _SQLITE_TRIGGERS:
+            for ddl in triggers:
                 conn.execute(text(ddl))
     return sessionmaker(engine, expire_on_commit=False)
