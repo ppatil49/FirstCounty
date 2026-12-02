@@ -160,7 +160,7 @@ def test_rejected_ad_can_be_restarted_as_a_new_linked_piece(app: App):
 
 def test_admin_invites_a_user_and_sees_no_workflow_actions(app: App):
     app.sign_in(ADA)
-    expect(app.page.get_by_text("Users & access")).to_be_visible()
+    expect(app.page.get_by_role("heading", name="Users & access")).to_be_visible()
     expect(app.page.get_by_text("Step 1 · Submit a new piece")).to_have_count(0)
     app.page.get_by_label("Email (their Google account)").fill("new.marketer@fcb.test")
     app.page.get_by_label("Name").fill("New Marketer")
@@ -170,3 +170,13 @@ def test_admin_invites_a_user_and_sees_no_workflow_actions(app: App):
 
 def test_demo_mode_is_clearly_flagged(app: App):
     expect(app.page.get_by_test_id("stSidebar").get_by_text("Demo mode: no real sign-in")).to_be_visible()
+
+
+def test_admin_sees_all_pieces_read_only(app: App):
+    send_ad01_to_compliance(app)
+    app.sign_in(ADA)
+    app.page.get_by_test_id("stSidebar").get_by_text("All pieces (view only)").click()
+    app.idle()
+    expect(app.status_heading()).to_contain_text("PENDING_COMPLIANCE")
+    for button in ["✅ Approve", "Dispute", "Send to Compliance ➜", "✔ AI correct", "Resubmit revised version"]:
+        expect(app.page.get_by_role("button", name=button, exact=True)).to_have_count(0)

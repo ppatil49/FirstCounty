@@ -14,7 +14,7 @@ To install and start the app, see [Run Instructions](run_instructions.md).
 | --- | --- | --- | --- |
 | **Marketing** | Maria (Marketing) | Submit pieces, accept or dispute AI findings, revise and resubmit, send to Compliance. Sees and changes **only their own** pieces | Approve, return or reject; rate AI findings |
 | **Compliance** | Chris (Compliance) | Review pieces, mark AI findings correct/incorrect, approve, return with comments, reject with comments | Edit a piece, submit, accept or dispute findings; decide on a piece **they submitted** |
-| **Admin** | Ada (Admin) | Invite users, change their roles, switch off access | Submit or decide on pieces (unless also given those roles) |
+| **Admin** | Ada (Admin) | Invite users, change their roles, switch off access; view all pieces (**All pieces (view only)** in the sidebar) | Submit or decide on pieces (unless also given those roles) |
 
 **Signing in:** click **Sign in with Google** and use the Google account your admin invited. If you see
 "Access not granted", ask an admin to invite that exact email. You are signed out after 30 minutes without activity;

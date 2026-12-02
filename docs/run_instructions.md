@@ -130,7 +130,7 @@ Then open http://localhost:8501. (Docker Desktop must be running.)
 | Command | What it does | Time | Needs a key? |
 | --- | --- | --- | --- |
 | `pytest` | 115 unit, workflow, security, audit, end-to-end and evaluation tests | ~10 s | No |
-| `pytest -m ui` | 14 Playwright browser tests of the full workflow | ~3 min | No |
+| `pytest -m ui` | 15 Playwright browser tests of the full workflow | ~3 min | No |
 
 Browser tests need a one-time setup:
 ```bash

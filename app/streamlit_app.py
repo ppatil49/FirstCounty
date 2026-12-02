@@ -111,13 +111,13 @@ def admin_page() -> None:
             "but can never approve, return, reject or rate a piece they submitted.")
 
 
-if role == ADMIN:
+if role == ADMIN and st.sidebar.radio("Admin page", ["Users & access", "All pieces (view only)"]) == "Users & access":
     admin_page()
     st.stop()
 
 # ---------------------------------------------------------------- new submission (Marketing)
 if user.role == MARKETING:
-    with st.expander("➕ Step 1 · Submit a new piece", expanded=not svc.list_submissions()):
+    with st.expander("➕ Step 1 · Submit a new piece", expanded=not svc.list_submissions(created_by=user.name)):
         samples = sorted(ADS_DIR.glob("AD-*.md"))
         pick = st.selectbox("Load a sample ad (optional)", ["—"] + [p.stem for p in samples])
         meta, body = ({}, "")
@@ -141,10 +141,17 @@ if user.role == MARKETING:
 # ---------------------------------------------------------------- queue
 if user.role == MARKETING:
     subs = svc.list_submissions(created_by=user.name)
+    empty = "Nothing here yet."
+elif user.role == ADMIN:
+    subs = svc.list_submissions()  # every piece, read-only: admins have no workflow actions
+    empty = "No pieces yet."
 else:
-    subs = svc.list_submissions({PENDING_COMPLIANCE} if st.sidebar.checkbox("Show only my queue", True) else None)
+    only_queue = st.sidebar.checkbox("Show only my queue", True)
+    subs = svc.list_submissions({PENDING_COMPLIANCE} if only_queue else None)
+    empty = ("No pieces waiting for Compliance. Untick **Show only my queue** in the sidebar to see all pieces."
+             if only_queue else "No pieces yet.")
 if not subs:
-    st.info("Nothing here yet." if user.role == MARKETING else "No pieces waiting for Compliance.")
+    st.info(empty)
     st.stop()
 
 labels = {s.id: f"{STATUS_BADGE[s.status]} {s.id} · {s.title} · {s.status}" for s in subs}

@@ -105,7 +105,7 @@ docs/                    design note and before-production list
 | `python eval/run_eval.py` | Live precision/recall on AD-01..04 + raw findings for all 12 ads | Yes |
 | `python eval/run_eval.py --runs 3` | Same, plus which findings change between runs | Yes |
 | `python eval/run_eval.py --replay` | Re-scores saved responses through current code | No |
-| `pytest -m ui` | 14 Playwright browser tests of the full workflow (see below) | No |
+| `pytest -m ui` | 15 Playwright browser tests of the full workflow (see below) | No |
 
 ### Browser tests (Playwright)
 
@@ -120,7 +120,7 @@ They cover: app load and role switcher; submitting a sample ad and seeing findin
 to Compliance; dispute needs a reason; an accepted high finding still blocks sending; disputing unlocks sending;
 role separation in the UI; Compliance feedback on findings; Return/Reject need a comment; reject with comment;
 the full journey (return → resubmit → diff → approve → audit trail); restarting a rejected ad as a new linked piece;
-the admin inviting a user; and the demo-mode warning. Two more tests (no browser) check that with Google sign-in on,
+the admin inviting a user and viewing all pieces read-only; and the demo-mode warning. Two more tests (no browser) check that with Google sign-in on,
 a signed-out visitor sees only the sign-in page, and a missing sign-in setup locks the app.
 
 Results: [`eval/results/eval_report.md`](eval/results/eval_report.md) and
