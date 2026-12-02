@@ -61,6 +61,49 @@ Other settings:
 
 Never paste keys into code, chat or commits.
 
+### Sign-in and security settings
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `AUTH_MODE` | auto | `google` = real Google sign-in; `demo` = role switcher with sample users (local and tests only). Auto picks `google` when the `[auth]` secrets below exist |
+| `ADMIN_EMAILS` | — | Emails that become **Admin** on their first sign-in. Admins invite everyone else |
+| `AI_DAILY_LIMIT_PER_USER` | `30` | AI reviews (submit, resubmit, retry) per user per 24 hours; `0` = no limit |
+| `MAX_AD_CHARS` | `10000` | Longest ad accepted |
+| `SESSION_IDLE_MINUTES` | `30` | Sign out after this long without activity |
+
+**Never share a demo-mode app URL:** anyone could act as anyone. Set up Google sign-in first.
+
+## 3b. Set up Google sign-in (about 15 minutes, free)
+
+1. **Google Cloud project.** Go to https://console.cloud.google.com, create a project (e.g. `fcb-prereview`).
+2. **Consent screen.** Open **Google Auth Platform** (or **APIs & Services → OAuth consent screen**) → **Get started**.
+   App name `FCB Compliance Pre-Review`, your support email, Audience **External**, your contact email → **Create**.
+3. **Client.** **Clients → Create client** → type **Web application**. Under **Authorized redirect URIs** add:
+   - `http://localhost:8501/oauth2callback` (local)
+   - `https://<your-app>.streamlit.app/oauth2callback` (Streamlit Cloud; use your app's address)
+
+   **Create**, then copy the **Client ID** and **Client secret**.
+4. **Who can sign in at Google.** While the app is in **Testing**, only emails listed under **Audience → Test users**
+   can sign in (up to 100). Add yourself and your testers, or click **Publish app** (no Google review is needed for
+   basic sign-in). Either way, the app itself only lets in people an admin has invited.
+5. **Cookie secret.** Generate a random value: `python -c "import secrets; print(secrets.token_hex(32))"`.
+6. **Secrets.** Locally, create `.streamlit/secrets.toml` (git-ignored). On Streamlit Cloud, paste the same into
+   **Settings → Secrets** (with `redirect_uri` set to the `streamlit.app` address), then **Reboot app**:
+   ```toml
+   ADMIN_EMAILS = "you@gmail.com"
+
+   [auth]
+   redirect_uri = "http://localhost:8501/oauth2callback"
+   cookie_secret = "<random value from step 5>"
+   client_id = "<client id>.apps.googleusercontent.com"
+   client_secret = "<client secret>"
+   server_metadata_url = "https://accounts.google.com/.well-known/openid-configuration"
+   ```
+7. **First sign-in.** Open the app, **Sign in with Google** with the admin email. On the **Users & access** page,
+   invite your Marketing and Compliance users by their Google email.
+
+To test the whole flow you need two accounts: nobody can approve a piece they submitted.
+
 ## 4. Run the app
 
 ```bash
@@ -86,8 +129,8 @@ Then open http://localhost:8501. (Docker Desktop must be running.)
 
 | Command | What it does | Time | Needs a key? |
 | --- | --- | --- | --- |
-| `pytest` | 86 unit, workflow, audit, end-to-end and evaluation tests | ~10 s | No |
-| `pytest -m ui` | 11 Playwright browser tests of the full workflow | ~3 min | No |
+| `pytest` | 115 unit, workflow, security, audit, end-to-end and evaluation tests | ~10 s | No |
+| `pytest -m ui` | 14 Playwright browser tests of the full workflow | ~3 min | No |
 
 Browser tests need a one-time setup:
 ```bash

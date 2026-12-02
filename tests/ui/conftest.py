@@ -36,6 +36,7 @@ def app_url(tmp_path: Path):
         "LLM_PROVIDER": "replay",
         "RECORD_REPLAY": "false",
         "DATABASE_URL": f"sqlite:///{(tmp_path / 'ui.db').as_posix()}",
+        "AUTH_MODE": "demo",  # role switcher; real Google sign-in can't run in automated tests
     }
     proc = subprocess.Popen(
         [sys.executable, "-m", "streamlit", "run", str(APP), "--server.headless=true",

@@ -9,6 +9,7 @@ pytestmark = pytest.mark.ui
 
 MARIA = "Maria (Marketing)"
 CHRIS = "Chris (Compliance)"
+ADA = "Ada (Admin)"
 
 
 def send_ad01_to_compliance(app: App) -> None:
@@ -135,9 +136,37 @@ def test_full_journey_return_resubmit_approve(app: App):
     app.page.get_by_test_id("stSidebar").get_by_text("Show only my queue").click()
     app.idle()
     expect(app.status_heading()).to_contain_text("APPROVED")
-    expect(app.page.get_by_text("APPROVED by chris on v2")).to_be_visible()
+    expect(app.page.get_by_text("APPROVED by chris@demo.test on v2")).to_be_visible()
 
     # Audit trail tab renders and the hash chain is intact
     app.page.get_by_role("tab", name="Audit trail").click()
     expect(app.page.get_by_test_id("stDataFrame")).to_be_visible()
     expect(app.page.get_by_test_id("stSidebar").get_by_text("Audit chain: ✅ intact")).to_be_visible()
+
+
+def test_rejected_ad_can_be_restarted_as_a_new_linked_piece(app: App):
+    send_ad01_to_compliance(app)
+    app.sign_in(CHRIS)
+    app.fill_area("Comment (required to return or reject)", "Rate claim misleading")
+    app.click("⛔ Reject with comments")
+    app.sign_in(MARIA)
+    expect(app.status_heading()).to_contain_text("REJECTED")
+    expect(app.page.get_by_role("button", name="Resubmit revised version")).to_have_count(0)
+    app.fill_area("Reworked ad", sample_body("AD-04"))
+    app.click("Start new submission from this ad")
+    expect(app.status_heading()).to_contain_text("AI_REVIEWED")
+    expect(app.page.get_by_text("Started from rejected piece").first).to_be_visible()
+
+
+def test_admin_invites_a_user_and_sees_no_workflow_actions(app: App):
+    app.sign_in(ADA)
+    expect(app.page.get_by_text("Users & access")).to_be_visible()
+    expect(app.page.get_by_text("Step 1 · Submit a new piece")).to_have_count(0)
+    app.page.get_by_label("Email (their Google account)").fill("new.marketer@fcb.test")
+    app.page.get_by_label("Name").fill("New Marketer")
+    app.click("Invite")
+    expect(app.page.get_by_test_id("stDataFrame").get_by_text("new.marketer@fcb.test")).to_be_attached()
+
+
+def test_demo_mode_is_clearly_flagged(app: App):
+    expect(app.page.get_by_test_id("stSidebar").get_by_text("Demo mode: no real sign-in")).to_be_visible()

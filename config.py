@@ -37,6 +37,12 @@ class Settings:
     low_confidence_threshold: float
     replay_dir: Path
     record_replay: bool
+    # Security
+    auth_mode: str  # "google" (real sign-in), "demo" (role switcher, for local/tests), "" = auto
+    admin_emails: list[str]
+    daily_ai_limit: int | None
+    max_content_chars: int
+    session_idle_minutes: int
 
     @staticmethod
     def load() -> "Settings":
@@ -53,4 +59,9 @@ class Settings:
             low_confidence_threshold=float(os.getenv("LOW_CONFIDENCE_THRESHOLD", "0.6")),
             replay_dir=Path(os.getenv("REPLAY_DIR", str(RESULTS_DIR / "replay_cache"))),
             record_replay=os.getenv("RECORD_REPLAY", "true").lower() == "true",
+            auth_mode=os.getenv("AUTH_MODE", "").strip().lower(),
+            admin_emails=[e.strip().lower() for e in os.getenv("ADMIN_EMAILS", "").split(",") if e.strip()],
+            daily_ai_limit=int(os.getenv("AI_DAILY_LIMIT_PER_USER", "30")) or None,
+            max_content_chars=int(os.getenv("MAX_AD_CHARS", "10000")),
+            session_idle_minutes=int(os.getenv("SESSION_IDLE_MINUTES", "30")),
         )

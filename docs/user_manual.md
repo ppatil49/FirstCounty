@@ -12,11 +12,19 @@ To install and start the app, see [Run Instructions](run_instructions.md).
 
 | Role | In the app | Can | Cannot |
 | --- | --- | --- | --- |
-| **Marketing** | Maria (Marketing) | Submit pieces, accept or dispute AI findings, revise and resubmit, send to Compliance | Approve, return or reject; rate AI findings |
-| **Compliance** | Chris (Compliance) | Review pieces, mark AI findings correct/incorrect, approve, return with comments, reject with comments | Edit a piece, submit, accept or dispute findings |
+| **Marketing** | Maria (Marketing) | Submit pieces, accept or dispute AI findings, revise and resubmit, send to Compliance. Sees and changes **only their own** pieces | Approve, return or reject; rate AI findings |
+| **Compliance** | Chris (Compliance) | Review pieces, mark AI findings correct/incorrect, approve, return with comments, reject with comments | Edit a piece, submit, accept or dispute findings; decide on a piece **they submitted** |
+| **Admin** | Ada (Admin) | Invite users, change their roles, switch off access | Submit or decide on pieces (unless also given those roles) |
 
-**Signing in:** this prototype uses a mock login. Choose your role in the left sidebar under
-**Signed in as (mock login)**. There are no passwords.
+**Signing in:** click **Sign in with Google** and use the Google account your admin invited. If you see
+"Access not granted", ask an admin to invite that exact email. You are signed out after 30 minutes without activity;
+use **Sign out** in the sidebar on shared computers.
+
+If you hold more than one role, pick the one you are working in under **Acting as** in the sidebar. Even with both
+Marketing and Compliance roles, you can never approve, return, reject or rate a piece you submitted.
+
+**Demo mode** (local testing only) replaces sign-in with a **Signed in as (mock login)** switcher and shows a
+warning in the sidebar.
 
 ## 2. How a piece moves through review
 
@@ -37,7 +45,8 @@ SUBMITTED ──AI review──▶ AI_REVIEWED ──Send to Compliance──▶
 | 🟩 APPROVED | Final: can be published | — |
 | 🟥 REJECTED | Final: cannot be published | — |
 
-APPROVED and REJECTED are final; the piece cannot be changed afterwards.
+APPROVED and REJECTED are final; the piece cannot be changed afterwards. A rejected ad can be reworked as a
+**new** piece (see "When a piece is REJECTED").
 
 ---
 
@@ -116,6 +125,18 @@ to Compliance again.
 
 ![Returned piece](images/07_returned.png)
 
+### When a piece is REJECTED
+
+Rejection is final for that piece, so there is no **Resubmit**. Instead, under **Start a new submission from this
+ad**, rework the text and click **Start new submission from this ad**. It becomes a new piece (new ID, same title,
+channel and product) with a fresh AI review. Both pieces show the link: "Started from rejected piece …" and
+"Continued as …".
+
+### Daily AI limit
+
+Each person can start a set number of AI reviews per 24 hours (submit, resubmit and retry each count; default 30).
+The sidebar shows how many you have used. If you reach the limit, try again later or ask an admin.
+
 ---
 
 ## 4. Compliance guide
@@ -183,7 +204,14 @@ Ask your administrator to switch to a live AI provider to review new or edited t
 Accepting means "I'll fix it". Make the change and resubmit; the new AI review confirms the fix.
 
 **Can I edit a piece after it is approved?**
-No. Approved and rejected pieces are final. Submit a new piece instead.
+No. Approved and rejected pieces are final. For a rejected piece, use **Start new submission from this ad**.
+
+**I can't see a colleague's piece.**
+Marketing users see only their own pieces. Compliance and admins see all of them.
+
+**How do I add a new user?**
+An admin opens the app (acting as Admin), goes to **Users & access**, and invites the person's Google email with
+their roles. Access can be switched off there at any time; it takes effect on their next click.
 
 **Does the AI decide whether the ad can be published?**
 No. The AI only suggests findings. Only Compliance can approve.

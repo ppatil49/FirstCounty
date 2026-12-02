@@ -3,12 +3,14 @@
 ## 1. Architecture and why
 
 ```
-Streamlit UI (role switcher)
+Streamlit UI (Google sign-in; demo role switcher for tests)
    │
-WorkflowService ── state machine, role checks, gate ── AuditLog (append-only, hash-chained)
+UserDirectory ── invite-only access, roles (marketing | compliance | admin)
+   │
+WorkflowService ── state machine, role + owner checks, separation of duties, AI limits, gate ── AuditLog (append-only, hash-chained)
    │                                                        │
-Reviewer ── prompt (reference + taxonomy) ── LLM client ── SQLite (SQLAlchemy)
-   │            versioned                    gemini | ollama | openai | azure_openai | replay
+Reviewer ── prompt (reference + taxonomy) ── LLM client ── SQLite or Postgres (SQLAlchemy)
+   │            versioned                    gemini | ollama | openai | azure_openai | anthropic | replay
 Validator ── codes, citations, quotes, de-duplication, confidence flags
 ```
 

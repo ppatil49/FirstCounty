@@ -8,6 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import streamlit as st  # noqa: E402
 
+from app.auth import ROLE_LABELS, current_account  # noqa: E402
 from config import ADS_DIR, Settings  # noqa: E402
 from engine.reviewer import Reviewer, split_front_matter  # noqa: E402
 from workflow.models import make_session_factory  # noqa: E402
@@ -15,19 +16,22 @@ from workflow.service import (  # noqa: E402
     AI_REVIEWED, APPROVED, CHANNELS, COMPLIANCE, MARKETING, PENDING_COMPLIANCE, PRODUCT_TYPES,
     REJECTED, RETURNED, SUBMITTED, User, WorkflowError, WorkflowService,
 )
+from workflow.users import ADMIN, ROLES, UserDirectory  # noqa: E402
 
 st.set_page_config(page_title="FCB Compliance Pre-Review", layout="wide")
 
-USERS = {"Maria (Marketing)": User("maria", MARKETING), "Chris (Compliance)": User("chris", COMPLIANCE)}
 STATUS_BADGE = {SUBMITTED: "🟦", AI_REVIEWED: "🟨", PENDING_COMPLIANCE: "🟧", APPROVED: "🟩",
                 RETURNED: "🟪", REJECTED: "🟥"}
 SEVERITY_BADGE = {"high": "🔴 high", "medium": "🟠 medium", "low": "⚪ low"}
 
 
 @st.cache_resource
-def get_service() -> WorkflowService:
+def get_services() -> tuple[WorkflowService, UserDirectory]:
     settings = Settings.load()
-    return WorkflowService(make_session_factory(settings.database_url), lambda: Reviewer.from_settings(settings))
+    sessions = make_session_factory(settings.database_url)
+    service = WorkflowService(sessions, lambda: Reviewer.from_settings(settings),
+                              daily_ai_limit=settings.daily_ai_limit, max_content_chars=settings.max_content_chars)
+    return service, UserDirectory(sessions, bootstrap_admins=settings.admin_emails)
 
 
 def guess_metadata(meta: dict) -> tuple[str, str]:
@@ -54,13 +58,17 @@ def run(action, success: str | None = None) -> bool:
     return True
 
 
-svc = get_service()
+svc, users = get_services()
 settings = Settings.load()
 
-# ---------------------------------------------------------------- sidebar
+# ---------------------------------------------------------------- sign-in + sidebar
 with st.sidebar:
     st.header("FCB Compliance Pre-Review")
-    user = USERS[st.radio("Signed in as (mock login)", list(USERS))]
+account, role = current_account(users, settings)
+user = User(account.email, role)
+with st.sidebar:
+    if role == MARKETING and svc.daily_ai_limit is not None:
+        st.caption(f"AI reviews used (24 h): **{svc.ai_reviews_today(user)} / {svc.daily_ai_limit}**")
     st.caption(f"AI provider: **{settings.llm_provider}** · model: **{settings.llm_model or '-'}**")
     if settings.llm_provider == "replay":
         st.info("Replay mode: only the 12 sample ads have saved AI reviews. Set LLM_PROVIDER in .env for live reviews.")
@@ -69,6 +77,43 @@ with st.sidebar:
 
 st.title("Marketing Compliance Pre-Review")
 st.caption("AI does the first pass. Compliance makes every final decision.")
+
+
+def admin_page() -> None:
+    st.subheader("Users & access")
+    st.caption("Only people listed here can sign in. Every change is recorded in the audit trail.")
+    rows = [{"email": u.email, "name": u.name, "roles": ", ".join(u.roles or []),
+             "active": u.active, "last sign-in (UTC)": u.last_login_at.strftime("%Y-%m-%d %H:%M")
+             if u.last_login_at else "", "added by": u.created_by} for u in users.list()]
+    st.dataframe(rows, width="stretch", hide_index=True)
+
+    c1, c2 = st.columns(2)
+    with c1, st.form("invite", clear_on_submit=True):
+        st.markdown("#### Invite a user")
+        email = st.text_input("Email (their Google account)")
+        name = st.text_input("Name")
+        roles = st.multiselect("Roles", ROLES, default=[MARKETING], format_func=ROLE_LABELS.get)
+        if st.form_submit_button("Invite", type="primary"):
+            if run(lambda: users.invite(account.email, email, name, roles), f"Invited {email}"):
+                st.rerun()
+    with c2:
+        st.markdown("#### Change roles or access")
+        emails = [u.email for u in users.list()]
+        pick = st.selectbox("User", emails)
+        target = users.get(pick)
+        new_roles = st.multiselect("Roles ", ROLES, default=list(target.roles), format_func=ROLE_LABELS.get,
+                                   key=f"roles{pick}")
+        active = st.checkbox("Can sign in", value=target.active, key=f"active{pick}")
+        if st.button("Save changes"):
+            if run(lambda: users.update(account.email, pick, new_roles, active), f"Updated {pick}"):
+                st.rerun()
+    st.info("Separation of duties: a person can hold both Marketing and Compliance roles, "
+            "but can never approve, return, reject or rate a piece they submitted.")
+
+
+if role == ADMIN:
+    admin_page()
+    st.stop()
 
 # ---------------------------------------------------------------- new submission (Marketing)
 if user.role == MARKETING:
@@ -94,8 +139,10 @@ if user.role == MARKETING:
                         st.rerun()
 
 # ---------------------------------------------------------------- queue
-subs = svc.list_submissions({PENDING_COMPLIANCE} if user.role == COMPLIANCE and
-                            st.sidebar.checkbox("Show only my queue", True) else None)
+if user.role == MARKETING:
+    subs = svc.list_submissions(created_by=user.name)
+else:
+    subs = svc.list_submissions({PENDING_COMPLIANCE} if st.sidebar.checkbox("Show only my queue", True) else None)
 if not subs:
     st.info("Nothing here yet." if user.role == MARKETING else "No pieces waiting for Compliance.")
     st.stop()
@@ -111,6 +158,11 @@ current = sub.versions[-1]
 st.subheader(f"{sub.title}  ·  {STATUS_BADGE[sub.status]} {sub.status}")
 st.caption(f"{sub.id} · channel **{sub.channel}** · product **{sub.product_type}** · "
            f"version **{current.number}** · AI: {current.ai_model or '—'} / prompt {current.prompt_version or '—'}")
+if sub.parent_id:
+    st.caption(f"↪ Started from rejected piece **{sub.parent_id}**")
+continued = svc.continued_as(sid) if sub.status == REJECTED else []
+if continued:
+    st.caption("↪ Continued as " + ", ".join(f"**{c}**" for c in continued))
 for d in sub.decisions:
     msg = f"**{d.decision}** by {d.actor} on v{d.version_number}" + (f": {d.comment}" if d.comment else "")
     (st.success if d.decision == APPROVED else st.warning if d.decision == RETURNED else st.error)(msg)
@@ -187,6 +239,18 @@ with tab_review:
         if st.button("Resubmit revised version"):
             with st.spinner("AI is reviewing the new version..."):
                 if run(lambda: svc.resubmit(user, sid, new), "New version submitted"):
+                    st.rerun()
+    if user.role == MARKETING and sub.status == REJECTED and not continued:
+        st.divider()
+        st.markdown("#### Start a new submission from this ad")
+        st.caption("A rejection is final for this piece. Rework the text below and submit it as a new piece; "
+                   "it gets a fresh AI review and stays linked to this one.")
+        new = st.text_area("Reworked ad", value=current.content, height=220, key=f"restart{sid}")
+        if st.button("Start new submission from this ad", type="primary"):
+            with st.spinner("AI is reviewing the new piece..."):
+                holder = {}
+                if run(lambda: holder.update(id=svc.start_from_rejected(user, sid, new)), "New piece submitted"):
+                    st.session_state["selected"] = holder["id"]
                     st.rerun()
     if user.role == MARKETING and sub.status == AI_REVIEWED:
         blockers = svc.gate_blockers(sid)

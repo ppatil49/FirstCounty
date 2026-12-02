@@ -3,11 +3,11 @@
 What I would change before real Compliance staff at a bank used this. Grouped by risk area, most important first within each.
 
 ## Security and access
-1. **Real identity:** replace the role switcher with Microsoft Entra ID (SSO + MFA). Map Entra groups to the Marketing and Compliance roles; enforce roles on the server, never in the UI.
-2. **Separation of duties:** block a person from approving a piece they submitted or edited, even if they hold both roles.
+1. **Real identity:** *done for the demo with Google sign-in* (invite-only, roles managed by admins, logins and role changes audited, idle sign-out). For the bank, switch the same OpenID Connect login to Microsoft Entra ID with MFA, and map Entra groups to roles instead of managing them in the app. Roles are already enforced in the service layer, not the UI.
+2. **Separation of duties:** *done*: nobody can approve, return, reject or rate a piece they submitted or edited, even with both roles; Marketing can act only on their own pieces.
 3. **Secrets:** move API keys and DB credentials to Azure Key Vault, read through managed identity. No keys in files or environment dumps.
 4. **Network:** private endpoints for Azure OpenAI, the database and Key Vault; the app behind Azure Front Door with WAF; no public database.
-5. **App hardening:** input size limits, file-type checks for uploads, rate limiting, dependency scanning and pinned images.
+5. **App hardening:** *partly done* (ad size limit, per-user daily AI review limit). Still to do: file-type checks for uploads, request-level rate limiting at the gateway, dependency scanning and pinned images.
 
 ## Data handling
 1. **Model data terms:** use Azure OpenAI (or another enterprise endpoint) with no training on our data and an approved data-processing agreement. The prototype's free Gemini tier is for synthetic data only.

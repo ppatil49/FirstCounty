@@ -5,9 +5,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from sqlalchemy import (
-    JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, event, text,
+    JSON, Boolean, DateTime, Float, ForeignKey, Integer, String, Text, create_engine, event, inspect, text,
 )
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
+
+
+EMAIL_LEN = 254  # actors are signed-in email addresses
 
 
 def utcnow() -> datetime:
@@ -25,8 +28,10 @@ class Submission(Base):
     channel: Mapped[str] = mapped_column(String(20))
     product_type: Mapped[str] = mapped_column(String(20))
     status: Mapped[str] = mapped_column(String(30))
-    created_by: Mapped[str] = mapped_column(String(50))
+    created_by: Mapped[str] = mapped_column(String(EMAIL_LEN))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    # Set when this piece was started from a rejected one ("Start new submission from this ad").
+    parent_id: Mapped[str | None] = mapped_column(String(20), nullable=True)
     versions: Mapped[list["Version"]] = relationship(back_populates="submission", order_by="Version.number")
     decisions: Mapped[list["Decision"]] = relationship(back_populates="submission", order_by="Decision.id")
 
@@ -37,7 +42,7 @@ class Version(Base):
     submission_id: Mapped[str] = mapped_column(ForeignKey("submissions.id"))
     number: Mapped[int] = mapped_column(Integer)
     content: Mapped[str] = mapped_column(Text)
-    created_by: Mapped[str] = mapped_column(String(50))
+    created_by: Mapped[str] = mapped_column(String(EMAIL_LEN))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     # Filled by the AI review
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -83,7 +88,7 @@ class FindingResponse(Base):
     finding_id: Mapped[int] = mapped_column(ForeignKey("findings.id"))
     action: Mapped[str] = mapped_column(String(10))  # accept | dispute
     reason: Mapped[str | None] = mapped_column(Text, nullable=True)
-    actor: Mapped[str] = mapped_column(String(50))
+    actor: Mapped[str] = mapped_column(String(EMAIL_LEN))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -94,7 +99,7 @@ class FindingFeedback(Base):
     finding_id: Mapped[int] = mapped_column(ForeignKey("findings.id"))
     verdict: Mapped[str] = mapped_column(String(10))  # correct | incorrect
     note: Mapped[str | None] = mapped_column(Text, nullable=True)
-    actor: Mapped[str] = mapped_column(String(50))
+    actor: Mapped[str] = mapped_column(String(EMAIL_LEN))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
 
 
@@ -105,9 +110,21 @@ class Decision(Base):
     version_number: Mapped[int] = mapped_column(Integer)
     decision: Mapped[str] = mapped_column(String(20))  # APPROVED | RETURNED | REJECTED
     comment: Mapped[str | None] = mapped_column(Text, nullable=True)
-    actor: Mapped[str] = mapped_column(String(50))
+    actor: Mapped[str] = mapped_column(String(EMAIL_LEN))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     submission: Mapped[Submission] = relationship(back_populates="decisions")
+
+
+class AppUser(Base):
+    """Who may sign in, and with which roles. Only invited (or bootstrap admin) emails get in."""
+    __tablename__ = "app_users"
+    email: Mapped[str] = mapped_column(String(EMAIL_LEN), primary_key=True)
+    name: Mapped[str] = mapped_column(String(200), default="")
+    roles: Mapped[list] = mapped_column(JSON, default=list)  # marketing | compliance | admin
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
+    created_by: Mapped[str] = mapped_column(String(EMAIL_LEN))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
+    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
 
 class AuditEvent(Base):
@@ -115,7 +132,7 @@ class AuditEvent(Base):
     __tablename__ = "audit_events"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
-    actor: Mapped[str] = mapped_column(String(50))
+    actor: Mapped[str] = mapped_column(String(EMAIL_LEN))
     role: Mapped[str] = mapped_column(String(20))
     action: Mapped[str] = mapped_column(String(50))
     submission_id: Mapped[str | None] = mapped_column(String(20), nullable=True)
@@ -169,6 +186,25 @@ def normalize_database_url(database_url: str) -> str:
     return database_url
 
 
+def _upgrade_existing_tables(engine) -> None:
+    """create_all() only creates missing tables. Bring tables made by an older version up to date:
+    add new nullable columns, and on Postgres widen VARCHAR columns that grew (e.g. actor -> email).
+    Widening a VARCHAR rewrites no rows, so the audit table's no-update trigger is not touched."""
+    insp = inspect(engine)
+    with engine.begin() as conn:
+        for table in Base.metadata.sorted_tables:
+            existing = {c["name"]: c for c in insp.get_columns(table.name)}
+            for col in table.columns:
+                if col.name not in existing:
+                    ddl_type = col.type.compile(dialect=engine.dialect)
+                    conn.execute(text(f'ALTER TABLE {table.name} ADD COLUMN {col.name} {ddl_type}'))
+                elif engine.dialect.name == "postgresql" and isinstance(col.type, String) and col.type.length:
+                    old = getattr(existing[col.name]["type"], "length", None)
+                    if old and old < col.type.length:
+                        conn.execute(text(f"ALTER TABLE {table.name} ALTER COLUMN {col.name} "
+                                          f"TYPE VARCHAR({col.type.length})"))
+
+
 def make_session_factory(database_url: str) -> sessionmaker:
     database_url = normalize_database_url(database_url)
     if database_url.startswith("sqlite:///") and ":memory:" not in database_url:
@@ -176,6 +212,7 @@ def make_session_factory(database_url: str) -> sessionmaker:
     # pre_ping reconnects cleanly after a serverless database (e.g. Neon) wakes from sleep.
     engine = create_engine(database_url, pool_pre_ping=True)
     Base.metadata.create_all(engine)
+    _upgrade_existing_tables(engine)
     # Second line of defence at the database level, beyond the ORM guards above.
     triggers = {"sqlite": _SQLITE_TRIGGERS, "postgresql": _POSTGRES_TRIGGERS}.get(engine.dialect.name, [])
     if triggers:
